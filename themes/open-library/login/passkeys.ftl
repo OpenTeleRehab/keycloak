@@ -36,8 +36,10 @@
                }, { once: true });
            }
         </script>
-        <a id="authenticateWebAuthnButton" href="#" class="${properties.kcButtonSecondaryClass!} ${properties.kcButtonBlockClass!} ${properties.kcMarginTopClass!}">
-            ${kcSanitize(msg("webauthn-doAuthenticate"))?no_esc}
-        </a>
+        <div class="d-flex flex-column mt-3">
+            <a id="authenticateWebAuthnButton" href="#" class="btn btn-outline-primary">
+                ${kcSanitize(msg("webauthn-doAuthenticate"))?no_esc}
+            </a>
+        </div>
     </#if>
 </#macro>
