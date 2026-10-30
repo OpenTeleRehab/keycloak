@@ -27,9 +27,14 @@
                 document.querySelectorAll(selector).forEach(el => el.setAttribute(name, value));
             };
 
-            // Translations come from the API, so only links and basic formatting are kept
-            const sanitizeHtml = function(html) {
-                const allowedTags = ['A', 'B', 'STRONG', 'I', 'EM', 'BR'];
+            // Translations come from the API, so by default only links and basic formatting are kept
+            const TEXT_TAGS = ['A', 'B', 'STRONG', 'I', 'EM', 'BR'];
+            // The about page is admin-authored rich text (see admin-service templates/default.blade.php)
+            const PAGE_TAGS = TEXT_TAGS.concat(['DIV', 'SPAN', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI',
+                'U', 'S', 'SUB', 'SUP', 'BLOCKQUOTE', 'PRE', 'CODE', 'HR', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+            const PAGE_ATTRS = ['href', 'src', 'alt', 'title', 'class', 'style', 'colspan', 'rowspan'];
+
+            const sanitizeHtml = function(html, allowedTags = TEXT_TAGS, allowedAttrs = ['href']) {
                 const doc = new DOMParser().parseFromString(html, 'text/html');
                 const clean = function(node) {
                     Array.from(node.childNodes).forEach(child => {
@@ -45,10 +50,14 @@
                             child.replaceWith(...child.childNodes);
                             return;
                         }
-                        const href = child.getAttribute('href');
-                        Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
-                        if (child.tagName === 'A' && href && /^https?:\/\//i.test(href)) {
-                            child.setAttribute('href', href);
+                        Array.from(child.attributes).forEach(attr => {
+                            const isUrl = ['href', 'src'].includes(attr.name);
+                            // Absolute http(s) or same-origin paths only, so no javascript: or data: URLs
+                            if (!allowedAttrs.includes(attr.name) || (isUrl && !/^(https?:\/\/|\/(?!\/))/i.test(attr.value))) {
+                                child.removeAttribute(attr.name);
+                            }
+                        });
+                        if (child.tagName === 'A' && child.hasAttribute('href')) {
                             child.setAttribute('target', '_blank');
                             child.setAttribute('rel', 'noopener');
                         }
@@ -317,7 +326,7 @@
                 // Get about us page
                 fetch(origin + '/api/admin/page/static?url-segment=about-us&platform=' + (realmName.includes('therapist') ? 'therapist_portal' : 'admin_portal') + '&lang=' + (language))
                     .then(response => response.ok ? response.text() : Promise.reject(response))
-                    .then(data => document.getElementById('about').innerHTML = data)
+                    .then(data => document.getElementById('about').innerHTML = sanitizeHtml(data, PAGE_TAGS, PAGE_ATTRS))
                     .catch(logError);
 
                 // Get translation
