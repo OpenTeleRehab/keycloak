@@ -18,9 +18,9 @@
                     <#elseif message.summary == msg("invalidPasswordMessage")>
                         <#assign errorType = "invalid-password">
                     </#if>
-                    <div id="login-error" class="alert alert-danger login-error-message" role="alert" data-error="${errorType}">${message.summary?no_esc}</div>
+                    <div id="login-error" class="alert alert-danger login-error-message" role="alert" data-error="${errorType}">${kcSanitize(message.summary)?no_esc}</div>
                 <#else>
-                    <div class="alert alert-${message.type}" role="status">${message.summary?no_esc}</div>
+                    <div class="alert alert-${message.type}" role="status">${kcSanitize(message.summary)?no_esc}</div>
                 </#if>
             </#if>
 

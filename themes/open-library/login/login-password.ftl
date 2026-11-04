@@ -11,7 +11,7 @@
 
             <#if message?has_content>
                 <#if message.type = 'error'>
-                    <div class="alert alert-danger">${message.summary?no_esc}</div>
+                    <div class="alert alert-danger">${kcSanitize(message.summary)?no_esc}</div>
                 </#if>
             </#if>
 

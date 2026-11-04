@@ -81,7 +81,7 @@
                     <label for="totp" class="form-label mb-1">${msg("authenticatorCode")}</label> <span class="text-danger">*</span>
                     <small id="one-time-code-hint" class="form-text d-block mt-0 mb-2">${msg("oneTimeCodeHint")}</small>
                     <input type="text" id="totp" name="totp" autocomplete="one-time-code"
-                        class="form-control form-control-lg text-center<#if codeError> is-invalid</#if>"
+                        class="form-control form-control-lg text-start<#if codeError> is-invalid</#if>"
                         aria-describedby="one-time-code-hint<#if codeError> input-error-otp-code</#if>"
                         aria-invalid="<#if codeError>true</#if>"
                         inputmode="numeric"

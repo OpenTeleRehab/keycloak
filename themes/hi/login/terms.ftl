@@ -19,7 +19,7 @@
               <label class="form-check-label agree-privacy-policy" for="acceptPrivacy">${msg("agreeToPrivacyPolicy")}</label>
             </div>
             <a id="termConditionLink" class="d-block mb-2 term-condition-link" href="#" target="_blank">${msg("viewTermAndCondition")}</a>
-            <a id="privacyLink" class="d-block mb-3 privacy-policy-link" href="#" target="_blank">${msg("viewPrivacyPolicy")} privacy</a>
+            <a id="privacyLink" class="d-block mb-3 privacy-policy-link" href="#" target="_blank">${msg("viewPrivacyPolicy")}</a>
         </div>
         <form class="form-actions d-flex flex-column gap-2" action="${url.loginAction}" method="POST">
             <input class="btn btn-primary btn-accept" name="accept" id="kc-accept" type="submit" value="${msg("doAccept")}" disabled />

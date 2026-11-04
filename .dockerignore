@@ -1,5 +1,3 @@
 .git
 config
 extensions/*/target
-extensions/custom-api
-extensions/keycloak-events

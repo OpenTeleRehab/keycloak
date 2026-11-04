@@ -10,7 +10,7 @@
                 <h3 class="fw-light pb-4 error-title">${msg("error")}</h3>
             </div>
             <div id="kc-error-message">
-                <div class="alert alert-danger">${message.summary?no_esc}</div>
+                <div class="alert alert-danger">${kcSanitize(message.summary)?no_esc}</div>
                 <#if client?? && client.baseUrl?has_content>
                     <p><a id="backToApplication" class="text-decoration-none back-to-application" href="${client.baseUrl}">< ${kcSanitize(msg("backToApplication"))?no_esc}</a></p>
                 </#if>

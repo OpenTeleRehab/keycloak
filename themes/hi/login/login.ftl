@@ -12,16 +12,16 @@
             </div>
             <#if message?has_content>
                  <#if message.type = 'success'>
-                    <div class="alert alert-${message.type}">${message.summary?no_esc}</div>
+                    <div class="alert alert-${message.type}">${kcSanitize(message.summary)?no_esc}</div>
                  </#if>
                  <#if message.type = 'warning'>
-                    <div class="alert alert-${message.type}">${message.summary?no_esc}</div>
+                    <div class="alert alert-${message.type}">${kcSanitize(message.summary)?no_esc}</div>
                  </#if>
                  <#if message.type = 'error'>
-                    <div class="alert alert-danger login-error-message">${message.summary?no_esc}</div>
+                    <div class="alert alert-danger login-error-message">${kcSanitize(message.summary)?no_esc}</div>
                  </#if>
                  <#if message.type = 'info'>
-                    <div class="alert alert-${message.type}">${message.summary?no_esc}</div>
+                    <div class="alert alert-${message.type}">${kcSanitize(message.summary)?no_esc}</div>
                  </#if>
             </#if>
         <#if realm.password>
