@@ -1,9 +1,24 @@
-# Keycloak Custom Rest API
-## Installation
- 1. Run `mvn clean install` command from CLI. This will generate a `target` folder. Under the `target` folder there will be `{project artifact id}-*.jar` file.
- 2. Copy that `jar` file to the Keycloak `standalone/deployments/` directory. For an example, If you run your Keycloak in docker container, you can use the following command:
- ```dillinger
-docker cp <jar_file_path> keycloak:/opt/jboss/keycloak/standalone/deployments/
+# Custom conditional OTP form
+
+Authenticator `custom-conditional-otp-form` ("Custom Conditional OTP Form"): Keycloak's OTP form, skipped for users
+without an OTP credential, plus a "remember this device" option.
+
+## Remember this device
+
+When the user ticks `rememberMe` and the code is accepted, the authenticator sets a `KEYCLOAK_TRUSTED_DEVICE`
+cookie. Later logins on that browser skip the OTP step while the cookie is valid.
+
+- The cookie holds a token signed with the realm's HMAC key, so it can't be forged.
+- It is bound to the user, the realm and the user's current OTP credentials. Resetting or adding an OTP device
+  invalidates the devices remembered before.
+- It expires after the user's `trustedDeviceMaxAge` attribute (seconds, set from the MFA settings in
+  admin-service / therapist-service), or after one hour when the attribute is empty or invalid.
+- Its path is the realm (e.g. `/auth/realms/hi/`), so each portal keeps its own.
+
+## Build
+
+The Keycloak image builds this module (see the repository's `Dockerfile`). To build it alone:
+
+```sh
+mvn -f extensions/custom-otp/pom.xml package
 ```
-## API Endpoints
-* PUT 'http://localhost:8090/auth/realms/demo/userapi-rest/users/{user_id}/execute-actions-email'

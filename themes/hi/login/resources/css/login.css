@@ -1,46 +1,30 @@
+:root {
+    --bs-primary: #0077C8;
+    --bs-primary-rgb: 74, 144, 226;
+    --bs-link-color: #0077C8;
+    --bs-link-color-rgb: 74, 144, 226;
+    --bs-link-hover-color: #3b73b5;
+    --bs-link-hover-color-rgb: 59, 115, 181;
+}
+
 body {
     font-family: 'Nunito', sans-serif;
-    font-weight: 400;
 }
 
 label {
     font-weight: 700;
 }
 
-h3 {
-    font-weight: 300;
-}
-
-a {
-    text-decoration: underline;
-}
-
 .main {
     background-color: #0077C8;
-    min-height: 100vh;
 }
 
 .logo {
     margin-top: 70px;
-    width: 185px;
-    height: 80px;
-}
-
-.title {
-    color: #FFFFFF;
-    margin-bottom: 50px;
 }
 
 .block {
     max-width: 560px;
-}
-
-.login-container {
-    padding: 45px;
-}
-
-.login-container h3 {
-    padding-bottom: 25px;
 }
 
 .btn {
@@ -48,72 +32,33 @@ a {
 }
 
 .btn-primary {
-    background-color: #0077C8;
+    --bs-btn-bg: #0077C8;
+    --bs-btn-border-color: #0077C8;
+    --bs-btn-hover-bg: #3f7ac0;
+    --bs-btn-hover-border-color: #3b73b5;
+    --bs-btn-focus-shadow-rgb: 101, 161, 230;
+    --bs-btn-active-bg: #3b73b5;
+    --bs-btn-active-border-color: #386caa;
+    --bs-btn-disabled-bg: #0077C8;
+    --bs-btn-disabled-border-color: #0077C8;
 }
 
-.banner-container {
-    position: relative;
+.btn-outline-primary {
+    --bs-btn-color: #0077C8;
+    --bs-btn-border-color: #0077C8;
+    --bs-btn-hover-bg: #0077C8;
+    --bs-btn-hover-border-color: #0077C8;
+    --bs-btn-focus-shadow-rgb: 74, 144, 226;
+    --bs-btn-active-bg: #0077C8;
+    --bs-btn-active-border-color: #0077C8;
+    --bs-btn-disabled-color: #0077C8;
+    --bs-btn-disabled-border-color: #0077C8;
 }
 
-.banner-title {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    font-size: 24px;
-    color: #FFFFFF;
+.bi {
+    vertical-align: -0.125em;
 }
 
-#about {
-    min-height: 100%;
-    background-color: #FFFFFF;
-}
-
-.footer-logo {
-    width: 21px;
-    margin-left: 5px;
-    margin-bottom: 10px;
-}
-
-.footer-title {
-    color: #FFFFFF;
-}
-
-.action-col-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.input-checkbox {
-    width: 18px;
-    height: 18px;
-}
-
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 15px;
-}
-
-.custom-label {
-    margin-bottom: 0;
-}
-
-.ask-otp-configuration-skip-btn {
-    background: none;
-    border: none;
-    font: inherit;
-    color: #0077C8;
-    outline: none;
-    box-shadow: none !important;
-    cursor: pointer;
-}
-
-.w-full {
-    width: 100%;
-}
-
-.pf-m-error {
-    color: #c9190b;
+.bi-lg {
+    font-size: 1.3333em;
 }

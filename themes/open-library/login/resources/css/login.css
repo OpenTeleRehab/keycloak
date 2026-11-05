@@ -1,38 +1,26 @@
+:root {
+    --bs-primary: #4a90e2;
+    --bs-primary-rgb: 74, 144, 226;
+    --bs-link-color: #4a90e2;
+    --bs-link-color-rgb: 74, 144, 226;
+    --bs-link-hover-color: #3b73b5;
+    --bs-link-hover-color-rgb: 59, 115, 181;
+}
+
 body {
     font-family: 'Nunito', sans-serif;
-    font-weight: 400;
 }
 
 label {
     font-weight: 700;
 }
 
-h3 {
-    font-weight: 300;
-}
-
-a {
-    text-decoration: underline;
-}
-
 .main {
     background-color: #0077C8;
-    min-height: 100vh;
-    padding-right: 0;
-    padding-left: 0;
 }
 
 .block {
     max-width: 548px;
-    margin-top: 50px;
-}
-
-.login-container {
-    padding: 45px;
-}
-
-.login-container h3 {
-    padding-bottom: 25px;
 }
 
 .btn {
@@ -40,7 +28,27 @@ a {
 }
 
 .btn-primary {
-    background-color: #0077C8;
+    --bs-btn-bg: #4a90e2;
+    --bs-btn-border-color: #4a90e2;
+    --bs-btn-hover-bg: #3f7ac0;
+    --bs-btn-hover-border-color: #3b73b5;
+    --bs-btn-focus-shadow-rgb: 101, 161, 230;
+    --bs-btn-active-bg: #3b73b5;
+    --bs-btn-active-border-color: #386caa;
+    --bs-btn-disabled-bg: #4a90e2;
+    --bs-btn-disabled-border-color: #4a90e2;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #4a90e2;
+    --bs-btn-border-color: #4a90e2;
+    --bs-btn-hover-bg: #4a90e2;
+    --bs-btn-hover-border-color: #4a90e2;
+    --bs-btn-focus-shadow-rgb: 74, 144, 226;
+    --bs-btn-active-bg: #4a90e2;
+    --bs-btn-active-border-color: #4a90e2;
+    --bs-btn-disabled-color: #4a90e2;
+    --bs-btn-disabled-border-color: #4a90e2;
 }
 
 #banner {
@@ -59,42 +67,10 @@ a {
     }
 }
 
-.action-col-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.bi {
+    vertical-align: -0.125em;
 }
 
-.input-checkbox {
-    width: 18px;
-    height: 18px;
-}
-
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 15px;
-}
-
-.custom-label {
-    margin-bottom: 0;
-}
-
-.ask-otp-configuration-skip-btn {
-    background: none;
-    border: none;
-    font: inherit;
-    color: #0077C8;
-    outline: none;
-    box-shadow: none !important;
-    cursor: pointer;
-}
-
-.w-full {
-    width: 100%;
-}
-
-.pf-m-error {
-    color: #c9190b;
+.bi-lg {
+    font-size: 1.3333em;
 }
