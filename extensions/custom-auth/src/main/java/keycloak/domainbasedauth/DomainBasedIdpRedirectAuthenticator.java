@@ -1,21 +1,34 @@
 package keycloak.domainbasedauth;
 
-import jakarta.ws.rs.core.UriBuilder;
 import org.keycloak.authentication.AuthenticationFlowContext;
+import org.keycloak.authentication.AuthenticationFlowError;
+import org.keycloak.authentication.AuthenticationProcessor;
 import org.keycloak.authentication.Authenticator;
+import org.keycloak.events.Errors;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
+import org.keycloak.services.Urls;
+import org.keycloak.services.managers.ClientSessionCode;
+import org.keycloak.sessions.AuthenticationSessionModel;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.jboss.logging.Logger;
 import jakarta.ws.rs.core.Response;
 
 public class DomainBasedIdpRedirectAuthenticator implements Authenticator {
     private static final Logger logger = Logger.getLogger(DomainBasedIdpRedirectAuthenticator.class);
     private static final List<IdpMapping> IDP_MAPPINGS = getMappedSuffix("KC_IDP_MAPPING");
+    // The services' backend users (comma-separated usernames). They get their tokens with a password grant, so they
+    // must not be usable on the login page, where anyone could fail their password until brute-force detection
+    // locks them out and the services with them.
+    private static final Set<String> SERVICE_USERNAMES = getServiceUsernames("SERVICE_USERNAMES");
 
     private static class IdpMapping {
         String alias;
@@ -31,36 +44,47 @@ public class DomainBasedIdpRedirectAuthenticator implements Authenticator {
     public void authenticate(AuthenticationFlowContext context) {
         String username = context.getHttpRequest().getDecodedFormParameters().getFirst("username");
 
+        if (isServiceUser(context.getUser(), username)) {
+            // Fails before the password form, so no failed login is counted against the user. The browser gets
+            // Keycloak's "invalid user" error page; the service usernames aren't secret, so that reveals nothing.
+            context.getEvent().error(Errors.USER_NOT_FOUND);
+            context.failure(AuthenticationFlowError.INVALID_USER);
+            return;
+        }
+
         if (username != null) {
             String lowerUser = username.toLowerCase();
 
             for (IdpMapping mapping : IDP_MAPPINGS) {
                 if (Arrays.stream(mapping.suffix)
                         .anyMatch(lowerUser::endsWith)) {
-                    logger.info("Redirecting user " + username + " to IdP: " + mapping.alias);
+                    // Usernames are e-mail addresses (personal data), so they are not logged
+                    logger.debugf("Redirecting to IdP %s by e-mail domain", mapping.alias);
 
                     // Mark session so Back button cannot resume old flow
                     context.getAuthenticationSession().setAuthNote("REDIRECTED_TO_IDP", "true");
 
-                    String realm = context.getRealm().getName();
-                    String clientId = context.getAuthenticationSession().getClient().getClientId();
-                    String redirectUri = context.getAuthenticationSession().getRedirectUri();
+                    // Hand the current authentication session to the IdP, as Keycloak's own Identity Provider
+                    // Redirector does. Starting a new authorization request instead would drop the client's
+                    // state, nonce, response_mode and PKCE challenge: the app then gets "?code=..." without its
+                    // state, ignores it and logs in again with that URL, which Keycloak rejects
+                    // ("Invalid parameter: redirect_uri").
+                    AuthenticationSessionModel authSession = context.getAuthenticationSession();
+                    String accessCode = new ClientSessionCode<>(context.getSession(), context.getRealm(), authSession)
+                        .getOrGenerateCode();
+                    String clientData = AuthenticationProcessor.getClientData(context.getSession(), authSession);
 
-                    String location = UriBuilder.fromUri(context.getSession().getContext().getUri().getBaseUri())
-                        .path("realms/" + realm + "/protocol/openid-connect/auth")
-                        .queryParam("client_id", clientId)
-                        .queryParam("redirect_uri", redirectUri)
-                        .queryParam("response_type", "code")
-                        .queryParam("scope", "openid")
-                        .queryParam("kc_idp_hint", mapping.alias)
-                        .queryParam("login_hint", username)
-                        .build()
-                        .toString();
+                    URI location = Urls.identityProviderAuthnRequest(
+                        context.getUriInfo().getBaseUri(),
+                        mapping.alias,
+                        context.getRealm().getName(),
+                        accessCode,
+                        authSession.getClient().getClientId(),
+                        authSession.getTabId(),
+                        clientData,
+                        username);
 
-                    Response redirect = Response.status(Response.Status.FOUND)
-                        .header("Location", location)
-                        .build();
-                    context.forceChallenge(redirect);
+                    context.forceChallenge(Response.seeOther(location).build());
                     return;
                 }
             }
@@ -72,7 +96,6 @@ public class DomainBasedIdpRedirectAuthenticator implements Authenticator {
             return;
         }
 
-        logger.info("User " + username + " continues to Keycloak password form.");
         context.success();
     }
 
@@ -95,6 +118,27 @@ public class DomainBasedIdpRedirectAuthenticator implements Authenticator {
 
     @Override
     public void close() {}
+
+    private static boolean isServiceUser(UserModel user, String submittedUsername) {
+        if (SERVICE_USERNAMES.isEmpty()) {
+            return false;
+        }
+        String username = user != null ? user.getUsername() : submittedUsername;
+        return username != null && SERVICE_USERNAMES.contains(username.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static Set<String> getServiceUsernames(String var) {
+        String value = System.getenv(var);
+
+        if (value == null || value.isBlank()) {
+            return Collections.emptySet();
+        }
+
+        return Arrays.stream(value.split(","))
+                .map(name -> name.trim().toLowerCase(Locale.ROOT))
+                .filter(name -> !name.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
 
     private static List<IdpMapping> getMappedSuffix(String var) {
         String value = System.getenv(var);

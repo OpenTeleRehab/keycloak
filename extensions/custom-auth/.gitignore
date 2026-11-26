@@ -13,7 +13,6 @@ hs_err_pid*
 ## Maven
 ##############################
 target/*
-!target/keycloak-auth-redirector-1.0.jar
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
