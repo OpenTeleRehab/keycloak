@@ -1,6 +1,6 @@
-ARG KEYCLOAK_VERSION=26.8.1
+ARG KEYCLOAK_VERSION=26.8.2
 # Digests pin the exact images, so a re-pushed tag can't change the build. Update them together with the tags.
-ARG KEYCLOAK_DIGEST=sha256:3f3c5f8e03c614774b4bd9173b88391fefa4153bfc010d8012d59ad825377332
+ARG KEYCLOAK_DIGEST=sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
 ARG MAVEN_IMAGE=maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
 
 # Build the custom extensions from source
@@ -38,6 +38,7 @@ FROM quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}@${KEYCLOAK_DIGEST}
 
 COPY --from=extensions /providers/ /opt/keycloak/providers/
 COPY themes /opt/keycloak/themes
+COPY --chmod=755 scripts/assign-admin-api-scope.sh /opt/keycloak/bin/assign-admin-api-scope.sh
 
 # Build-time options, so the server can start with --optimized instead of rebuilding on every start
 ENV KC_DB=mysql
